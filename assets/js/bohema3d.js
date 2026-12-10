@@ -3,11 +3,11 @@
   var THREE = window.THREE;
   if (!THREE) return;
 
-  function roomEnv() {
+  function roomEnv(bright) {
     var scene = new THREE.Scene();
     var g = new THREE.BoxGeometry();
     g.deleteAttribute('uv');
-    var roomMat = new THREE.MeshStandardMaterial({ side: THREE.BackSide, color: 0x3a2622 });
+    var roomMat = new THREE.MeshStandardMaterial({ side: THREE.BackSide, color: bright ? 0x7a5a50 : 0x3a2622 });
     var boxMat = new THREE.MeshStandardMaterial({ color: 0x2a1a18 });
     var main = new THREE.PointLight(0xffffff, 900, 28, 2);
     main.position.set(0.418, 16.199, 0.3); scene.add(main);
@@ -304,5 +304,80 @@
     };
   }
 
-  window.Bohema3D = { board: board, dice: dice, _face: faceTex };
+
+  /* ---------- hero: one big luxury lipstick, driven by scroll progress ---------- */
+  function dustTex() {
+    var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+    var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.25, 'rgba(255,215,140,.8)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function hero(canvas, opts) {
+    opts = opts || {};
+    var S = setup(canvas, 28), scene = S.scene, cam = S.camera;
+    S.renderer.toneMappingExposure = 1.2; var pm2 = new THREE.PMREMGenerator(S.renderer); scene.environment = pm2.fromScene(roomEnv(true), 0.04).texture;
+    var key = new THREE.DirectionalLight(0xffe2c0, 2.4); key.position.set(-3, 5, 4); scene.add(key);
+    var rim = new THREE.SpotLight(0xff9a7a, 60, 30, 0.5, 0.7); rim.position.set(4, 3, -4); scene.add(rim);
+    var top = new THREE.PointLight(0xffd9a0, 18, 12, 2); top.position.set(0, 5, 2); scene.add(top);
+
+    var L = new THREE.Group(); scene.add(L);
+    var R = 0.56, gold = GOLD(); gold.envMapIntensity = 1.7; gold.color.set(0xffe19a); gold.roughness = 0.12;
+    var leoMat = new THREE.MeshPhysicalMaterial({ color: 0xc9965a, roughness: 0.6, clearcoat: 0.8, clearcoatRoughness: 0.12 });
+    function add(m, y) { m.position.y = y; L.add(m); return m; }
+    add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.16, 96), gold), 0.08);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(R * 0.995, R * 0.995, 1.5, 96, 1, true), leoMat), 0.16 + 0.75);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.5, 96), gold), 1.66 + 0.25);
+    [0.16, 1.66].forEach(function (y) { var t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.022, 16, 96), gold); t.rotation.x = Math.PI / 2; add(t, y); });
+    var t2 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.02, 16, 96), gold); t2.rotation.x = Math.PI / 2; add(t2, 2.16);
+    // inner sleeve that rises with the bullet
+    var inner = new THREE.Group(); inner.position.y = 2.16; L.add(inner);
+    var sR = R * 0.8;
+    var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(sR, sR, 0.7, 96), gold); sleeve.position.y = 0.35 - 0.7; inner.add(sleeve);
+    var bR = sR - 0.05, bH = 1.05;
+    var bullet = new THREE.Mesh(bulletGeo(bR, bH, bR * 1.5), new THREE.MeshPhysicalMaterial({ color: 0x5e0310, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.22, envMapIntensity: 0.6 }));
+    bullet.position.y = bH / 2 - 0.75; bullet.rotation.y = -Math.PI / 2; inner.add(bullet);
+    // cap
+    var cap = new THREE.Group(); L.add(cap);
+    var capBody = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.02, R * 1.02, 1.55, 96), gold); cap.add(capBody);
+    var capTop = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.9, R * 1.02, 0.08, 96), gold); capTop.position.y = 0.815; cap.add(capTop);
+    var capRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, 0.025, 16, 96), gold); capRing.rotation.x = Math.PI / 2; capRing.position.y = -0.4; cap.add(capRing);
+    if (opts.fur) loadImg(opts.fur, function (img) { if (!img) return; leoMat.map = furTexture(img, [2, 1]); leoMat.map.wrapS = leoMat.map.wrapT = THREE.RepeatWrapping; leoMat.color.set(0xffffff); leoMat.needsUpdate = true; });
+
+    // gold dust
+    var N = 420, pos = new Float32Array(N * 3), spd = new Float32Array(N);
+    for (var i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 9; pos[i * 3 + 1] = Math.random() * 7 - 1.5; pos[i * 3 + 2] = (Math.random() - 0.5) * 5 - 0.5; spd[i] = 0.05 + Math.random() * 0.15; }
+    var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    var dust = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.06, map: dustTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 }));
+    scene.add(dust);
+
+    var progress = 0, cur = 0, mx = 0, my = 0, cmx = 0, cmy = 0;
+    var ease = function (x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    S.onTick(function (t) {
+      cur += (progress - cur) * (opts.instant ? 1 : 0.08); cmx += (mx - cmx) * 0.05; cmy += (my - cmy) * 0.05;
+      var narrow = (canvas.clientWidth / Math.max(1, canvas.clientHeight)) < 0.8;
+      var a = ease(cur / 0.3), b = ease((cur - 0.28) / 0.32), c = ease((cur - 0.6) / 0.4);
+      // lipstick body
+      L.rotation.y = t * 0.25 + cur * Math.PI * 1.2 + cmx * 0.3;
+      L.rotation.z = 0.18 - 0.18 * b + Math.sin(t * 0.6) * 0.02;
+      L.rotation.x = cmy * 0.12;
+      L.position.y = -1.6 + Math.sin(t * 0.9) * 0.05;
+      L.position.x = narrow ? 0 : (0.0 + c * 1.1);
+      // cap lifts and floats away
+      cap.position.set(a * (narrow ? 0.9 : 1.4) + c * 2.5, 1.66 + 0.79 + a * 1.25 + c * 3.5, 0);
+      cap.rotation.set(0, 0, a * -0.55);
+      // bullet twists up
+      inner.position.y = 2.16 + b * 0.38; inner.rotation.y = b * Math.PI * 1.5; bullet.position.y = bH / 2 - 0.75 + b * 0.72;
+      // camera
+      var z = (narrow ? 15 : 8.6) - c * (narrow ? 2.6 : 2.6);
+      cam.position.set(cmx * 0.4, 0.6 + c * 1.0 + cmy * 0.2, z); cam.lookAt(L.position.x * 0.6, (narrow ? -1.6 : 0.15) + c * (narrow ? 1.3 : 0.9), 0);
+      // dust drift
+      var P = pg.attributes.position;
+      for (var i = 0; i < N; i++) { var y = P.getY(i) + spd[i] * 0.012; if (y > 5.5) y = -1.5; P.setY(i, y); }
+      P.needsUpdate = true; dust.rotation.y = t * 0.02;
+    });
+    addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+    return { setProgress: function (p) { progress = p; }, dispose: S.dispose };
+  }
+
+  window.Bohema3D = { board: board, dice: dice, hero: hero, _face: faceTex };
 })();
