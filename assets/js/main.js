@@ -1,0 +1,217 @@
+/* Богема — логика сайта. Все тексты и данные, которые меняются, собраны в CONFIG. */
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    instagram: 'https://instagram.com/',      // Instagram студии
+    phone: '',                                 // например '+7 (900) 000-00-00'
+    hours: '',                                 // например 'Ежедневно 9:00–21:00'
+    formEndpoint: '',                          // куда отправлять заявки (Formspree / свой сервер / бот)
+    services: [
+      { title: 'Причёска', text: 'Локоны, волны, объём, собранные и вечерние причёски — держатся весь вечер и в кадре.', price: '' },
+      { title: 'Макияж', text: 'Дневной, вечерний, свадебный и для съёмок. Люксовая косметика и стойкость на весь день.', price: '' },
+      { title: 'Полный образ', text: 'Макияж и причёска от одного мастера — целостный образ под ваше событие.', price: '' }
+    ],
+    masters: [
+      { name: 'Имя мастера', spec: 'Макияж · причёски', about: 'Пара строк о мастере: стаж, любимые техники, косметика.', instagram: '', photo: '' },
+      { name: 'Имя мастера', spec: 'Вечерний макияж', about: 'Пара строк о мастере: стаж, любимые техники, косметика.', instagram: '', photo: '' },
+      { name: 'Имя мастера', spec: 'Свадебные образы', about: 'Пара строк о мастере: стаж, любимые техники, косметика.', instagram: '', photo: '' },
+      { name: 'Имя мастера', spec: 'Причёски', about: 'Пара строк о мастере: стаж, любимые техники, косметика.', instagram: '', photo: '' },
+      { name: 'Имя мастера', spec: 'Полный образ', about: 'Пара строк о мастере: стаж, любимые техники, косметика.', instagram: '', photo: '' }
+    ],
+    works: ['Вечерний макияж', 'Голливудская волна', 'Свадебный образ', 'Smoky eyes', 'Собранная причёска', 'Образ для фотосессии'],
+    bonuses: ['−10% на первый визит', 'Пучковые ресницы в подарок к макияжу', '+500 ₽ к подарочному сертификату', 'Консультация по образу в подарок', 'Фото вашего образа в интерьере студии', '−15% на полный образ']
+  };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+  var money = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; };
+  var base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/js\/main\.js.*$/, '') : 'assets/';
+
+  /* preloader */
+  var started = Date.now();
+  function hidePre() { var p = $('#preloader'); if (!p) return; setTimeout(function () { p.classList.add('done'); }, /nopre/.test(location.search) ? 0 : Math.max(0, 1600 - (Date.now() - started))); }
+  if (document.readyState === 'complete') hidePre(); else window.addEventListener('load', hidePre);
+  setTimeout(hidePre, 3500);
+
+  /* contacts */
+  $('#year').textContent = new Date().getFullYear();
+  $$('[data-ig]').forEach(function (a) { a.href = CONFIG.instagram; });
+  if (CONFIG.phone) { var ph = $('[data-phone]'); ph.textContent = CONFIG.phone; ph.href = 'tel:' + CONFIG.phone.replace(/[^\d+]/g, ''); }
+  if (CONFIG.hours) $('[data-hours]').textContent = CONFIG.hours;
+
+  /* menu */
+  var burger = $('#burger'), mnav = $('#mnav');
+  burger.addEventListener('click', function () { var o = mnav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+  $$('a', mnav).forEach(function (a) { a.addEventListener('click', function () { mnav.classList.remove('open'); burger.setAttribute('aria-expanded', false); }); });
+
+  /* scroll lipstick */
+  var bullet = $('#bullet'), pct = $('#pct'), ticking = false;
+  function onScroll() {
+    ticking = false;
+    var d = document.documentElement, max = Math.max(1, d.scrollHeight - innerHeight);
+    var p = Math.min(1, Math.max(0, scrollY / max));
+    bullet.style.height = Math.round(8 + p * 150) + 'px'; pct.textContent = Math.round(p * 100) + '%';
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* reveal on scroll */
+  if ('IntersectionObserver' in window) {
+    var ro = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }); }, { threshold: 0.15 });
+    $$('.reveal').forEach(function (el) { ro.observe(el); });
+  } else $$('.reveal').forEach(function (el) { el.classList.add('in'); });
+
+  /* services */
+  $('#services').innerHTML = CONFIG.services.map(function (s) {
+    return '<div class="service molding card-lift reveal in"><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p><div class="price">' + (s.price ? 'от ' + esc(s.price) + ' ₽' : 'Цена уточняется') + '</div></div>';
+  }).join('');
+
+  /* team shelf */
+  var JARS = [
+    // cream jar with gold lid
+    '<svg class="jar" width="64" height="58" viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="jg1" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".3" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient><linearGradient id="jb1" x1="0" x2="1"><stop offset="0" stop-color="#3E0610"/><stop offset=".35" stop-color="#B8334B"/><stop offset=".6" stop-color="#8E1B2F"/><stop offset="1" stop-color="#3E0610"/></linearGradient></defs><rect x="4" y="24" width="56" height="32" rx="8" fill="url(#jb1)"/><ellipse cx="32" cy="56" rx="28" ry="2" fill="#2B070C" opacity=".4"/><rect x="2" y="8" width="60" height="18" rx="6" fill="url(#jg1)"/><ellipse cx="32" cy="9" rx="29" ry="5" fill="#F8E6B0" opacity=".7"/><rect x="12" y="34" width="40" height="12" rx="2" fill="none" stroke="#E6CD8E" stroke-width=".8" opacity=".7"/></svg>',
+    // perfume bottle
+    '<svg class="jar" width="56" height="96" viewBox="0 0 56 96" aria-hidden="true"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#E9B9A8" stop-opacity=".55"/><stop offset=".25" stop-color="#FFF6EE" stop-opacity=".9"/><stop offset=".5" stop-color="#E7A99A" stop-opacity=".6"/><stop offset="1" stop-color="#8E4A48" stop-opacity=".7"/></linearGradient><linearGradient id="pc" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".35" stop-color="#FFF1C4"/><stop offset=".6" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient></defs><rect x="20" y="2" width="16" height="22" rx="3" fill="url(#pc)"/><rect x="24" y="22" width="8" height="8" fill="url(#pc)"/><rect x="4" y="30" width="48" height="64" rx="10" fill="url(#pg)" stroke="#FFF1C4" stroke-opacity=".6"/><rect x="10" y="50" width="36" height="38" rx="6" fill="#C25E62" opacity=".55"/><rect x="9" y="36" width="5" height="50" rx="2.5" fill="#fff" opacity=".55"/></svg>',
+    // dropper serum
+    '<svg class="jar" width="36" height="92" viewBox="0 0 36 92" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#5A1A10"/><stop offset=".3" stop-color="#C46A3A"/><stop offset=".55" stop-color="#8A3A1E"/><stop offset="1" stop-color="#3A0F08"/></linearGradient><linearGradient id="sc" x1="0" x2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".35" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient></defs><rect x="11" y="2" width="14" height="20" rx="7" fill="url(#sc)"/><rect x="9" y="20" width="18" height="12" rx="2" fill="#C9A45C"/><rect x="3" y="32" width="30" height="58" rx="8" fill="url(#sg)"/><rect x="7" y="54" width="22" height="22" fill="#F3EADB" opacity=".85"/><rect x="7" y="36" width="3" height="48" rx="1.5" fill="#fff" opacity=".4"/></svg>',
+    // compact powder
+    '<svg class="jar" width="70" height="44" viewBox="0 0 70 44" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".3" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient></defs><ellipse cx="35" cy="34" rx="33" ry="9" fill="#6E4F1C"/><rect x="2" y="20" width="66" height="14" fill="url(#cg)"/><ellipse cx="35" cy="20" rx="33" ry="9" fill="#F1DFA8"/><ellipse cx="35" cy="20" rx="26" ry="6.5" fill="#E9C9B8"/><ellipse cx="29" cy="18.5" rx="9" ry="2.2" fill="#fff" opacity=".5"/></svg>'
+  ];
+  var tints = ['#6B1424', '#4A0E17', '#5A3A22', '#8E1B2F', '#3A2A1A'];
+  var team = $('#team'), html = '';
+  CONFIG.masters.forEach(function (m, i) {
+    if (i > 0) html += JARS[(i - 1) % JARS.length];
+    var ph = m.photo ? '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="slot" style="background:linear-gradient(160deg,' + tints[i % 5] + ',#2B070C)">Фото мастера</div>';
+    html += '<button class="master" data-i="' + i + '" aria-label="Открыть портфолио: ' + esc(m.name) + '"><div class="ph">' + ph + '</div><div class="plate"><div class="name">' + esc(m.name) + '</div><div class="spec">' + esc(m.spec) + '</div><span class="open">Портфолио</span></div></button>';
+  });
+  team.innerHTML = html;
+
+  /* modal */
+  var modal = $('#modal'), active = 0, lastFocus = null;
+  function openModal(i) {
+    active = i; var m = CONFIG.masters[i];
+    $('#mName').textContent = m.name; $('#mAbout').textContent = m.about;
+    var p = $('#mPhoto'); p.style.height = '250px'; p.style.background = tints[i % 5]; p.style.color = '#E6CD8E';
+    p.innerHTML = m.photo ? '<img src="' + esc(m.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : 'Фото мастера';
+    $('#mIg').href = m.instagram || CONFIG.instagram;
+    $('#mWorks').innerHTML = CONFIG.works.map(function (w, k) {
+      return '<div class="work"><div class="baguette sm"><div class="slot" style="background:' + tints[(k + i) % 5] + '">фото работы</div></div><b>' + esc(w) + '</b><span>Цена уточняется</span></div>';
+    }).join('');
+    $('#mReviews').innerHTML = '<div class="rv">«Здесь будет отзыв о работе мастера»<small>Имя гостьи · услуга</small></div><div class="rv">«Здесь будет отзыв о работе мастера»<small>Имя гостьи · услуга</small></div>';
+    lastFocus = document.activeElement; modal.classList.add('open'); document.body.style.overflow = 'hidden'; $('#mClose').focus();
+  }
+  function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  team.addEventListener('click', function (e) { var b = e.target.closest('.master'); if (b) openModal(+b.dataset.i); });
+  $('#mClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+  $('#mBook').addEventListener('click', function () { closeModal(); pickMaster(active); });
+
+  /* certificate */
+  var certAmount = 3000, certFormat = 'Электронный';
+  function certUpdate() {
+    var lbl = certAmount ? money(certAmount) : '… ₽';
+    var v = $('#certValue'); v.style.opacity = 0; setTimeout(function () { v.textContent = lbl; v.style.opacity = 1; }, 150);
+    $('#certSumLabel').textContent = lbl;
+  }
+  $('#amounts').addEventListener('click', function (e) {
+    var b = e.target.closest('.amount'); if (!b) return;
+    $$('.amount').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    var custom = b.dataset.v === 'custom';
+    $('#customWrap').hidden = !custom;
+    certAmount = custom ? (+$('#certSum').value.replace(/\D/g, '') || 0) : +b.dataset.v;
+    if (custom) $('#certSum').focus();
+    certUpdate();
+  });
+  $('#certSum').addEventListener('input', function (e) {
+    var n = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = n ? n.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
+    certAmount = +n || 0; certUpdate();
+  });
+  $('#certTo').addEventListener('input', function (e) { $('#certFor').textContent = e.target.value.trim() ? 'Для ' + e.target.value.trim() : 'Для особенной гостьи'; });
+  $('#formats').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    $$('#formats .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); certFormat = b.dataset.f;
+  });
+  $('#buyCert').addEventListener('click', function () {
+    if (!certAmount || certAmount < 500) { $('#certSum').focus(); return; }
+    // до подключения эквайринга: оформляем как заявку
+    pickService(-1);
+    $('#bNote').value = 'Подарочный сертификат ' + money(certAmount) + ' (' + certFormat.toLowerCase() + ')' + ($('#certTo').value.trim() ? ', для ' + $('#certTo').value.trim() : '');
+    location.hash = 'zapis'; $('#bName').focus({ preventScroll: true });
+  });
+
+  /* booking */
+  var bMaster = -1, bService = 2;
+  var bm = $('#bMasters'), bs = $('#bServices');
+  bm.innerHTML = '<button type="button" class="chip" aria-pressed="true" data-i="-1">Любой мастер</button>' + CONFIG.masters.map(function (m, i) { return '<button type="button" class="chip" aria-pressed="false" data-i="' + i + '">' + esc(m.name) + (CONFIG.masters.filter(function (x) { return x.name === m.name; }).length > 1 ? ' ' + (i + 1) : '') + '</button>'; }).join('');
+  bs.innerHTML = CONFIG.services.map(function (s, i) { return '<button type="button" class="chip" aria-pressed="' + (i === bService) + '" data-i="' + i + '">' + esc(s.title) + '</button>'; }).join('') + '<button type="button" class="chip" aria-pressed="false" data-i="-1">Сертификат</button>';
+  function sum() {
+    var mn = bMaster < 0 ? 'любой мастер' : $('[data-i="' + bMaster + '"]', bm).textContent;
+    var sn = bService < 0 ? 'Подарочный сертификат' : CONFIG.services[bService].title;
+    $('#bSum').textContent = sn + ' · ' + mn;
+  }
+  function pickMaster(i) { bMaster = i; $$('.chip', bm).forEach(function (c) { c.setAttribute('aria-pressed', +c.dataset.i === i); }); sum(); }
+  function pickService(i) { bService = i; $$('.chip', bs).forEach(function (c) { c.setAttribute('aria-pressed', +c.dataset.i === i); }); sum(); }
+  bm.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) pickMaster(+c.dataset.i); });
+  bs.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) pickService(+c.dataset.i); });
+  sum();
+  var today = new Date(); $('#bDate').min = today.toISOString().slice(0, 10);
+  $('#bPhone').addEventListener('input', function (e) {
+    var d = e.target.value.replace(/\D/g, ''); if (d[0] === '8') d = '7' + d.slice(1); if (d[0] !== '7') d = '7' + d; d = d.slice(0, 11);
+    var f = '+7'; if (d.length > 1) f += ' (' + d.slice(1, 4); if (d.length >= 4) f += ') ' + d.slice(4, 7); if (d.length >= 7) f += '-' + d.slice(7, 9); if (d.length >= 9) f += '-' + d.slice(9, 11);
+    e.target.value = f;
+  });
+  $('#bookForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#bErr'); err.textContent = '';
+    if (!$('#bName').value.trim()) { err.textContent = 'Пожалуйста, укажите имя.'; $('#bName').focus(); return; }
+    if ($('#bPhone').value.replace(/\D/g, '').length < 11) { err.textContent = 'Проверьте номер телефона.'; $('#bPhone').focus(); return; }
+    if (!$('#bConsent').checked) { err.textContent = 'Нужно согласие на обработку данных.'; return; }
+    var data = { master: $('#bSum').textContent, date: $('#bDate').value, time: $('#bTime').value, name: $('#bName').value.trim(), phone: $('#bPhone').value, code: $('#bCode').value.trim(), note: $('#bNote').value.trim() };
+    var done = function () { $('#bookForm').style.display = 'none'; $('#bOk').classList.add('show'); };
+    if (CONFIG.formEndpoint) {
+      fetch(CONFIG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { if (!r.ok) throw 0; done(); })
+        .catch(function () { err.textContent = 'Не получилось отправить. Позвоните нам, пожалуйста.'; });
+    } else done(); // демо-режим, пока не подключили отправку
+  });
+
+  /* map: live map loads on request */
+  $('#mapLive').addEventListener('click', function () {
+    var f = document.createElement('iframe'); f.title = 'Карта: Тюмень, ул. Усиевича, 9';
+    f.src = 'https://yandex.ru/map-widget/v1/?text=' + encodeURIComponent('Тюмень, улица Усиевича, 9') + '&z=16';
+    $('#map').appendChild(f); this.remove();
+  });
+
+  /* game: 3D board and die, loaded when the section comes near */
+  var b3 = null, d3 = null, rolling = false;
+  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function init3d() {
+    if (init3d.done) return; init3d.done = true;
+    var fur = window.BOHEMA_FUR || (base + 'img/fur.jpg');
+    (window.THREE ? Promise.resolve() : loadScript(base + 'js/three.min.js'))
+      .then(function () { return window.Bohema3D ? 0 : loadScript(base + 'js/bohema3d.js'); })
+      .then(function () {
+        try { b3 = Bohema3D.board($('#board'), { fur: fur }); d3 = Bohema3D.dice($('#dice'), { fur: fur }); } catch (e) { console.warn('3D недоступно', e); }
+      }).catch(function (e) { console.warn('3D не загрузилось', e); });
+  }
+  if ('IntersectionObserver' in window) {
+    var go = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { init3d(); go.disconnect(); } }, { rootMargin: '600px' });
+    go.observe($('#hod'));
+  } else init3d();
+  $('#roll').addEventListener('click', function () {
+    if (rolling) return; rolling = true;
+    var f = 1 + Math.floor(Math.random() * 6), btn = this;
+    btn.textContent = 'Кубик катится…'; $('#bonus').classList.remove('show');
+    if (d3) d3.roll(f);
+    setTimeout(function () { if (b3) b3.highlight(f); }, 1500);
+    setTimeout(function () {
+      var code = 'БОГЕМА-' + f + (100 + Math.floor(Math.random() * 900));
+      $('#bonusNo').textContent = 'Вам выпало · помада №' + f; $('#bonusTitle').textContent = CONFIG.bonuses[f - 1]; $('#bonusCode').textContent = code;
+      $('#bonus').classList.add('show'); btn.textContent = 'Бросить ещё раз'; rolling = false;
+      $('#bCode').value = code;
+    }, 1600);
+  });
+})();
