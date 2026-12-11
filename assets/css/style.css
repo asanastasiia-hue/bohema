@@ -442,3 +442,8 @@ body{cursor:auto}
 @media (max-width:760px){.hero2 .giant{transform:none;margin-top:-10px;padding-bottom:70px}.corner.br{bottom:22px}}
 @media (orientation:portrait){.hero2 .chand{width:clamp(150px,36vw,300px);margin-left:0}.hero2{--ct:clamp(60px,9vh,110px)}}
 @media (min-width:901px){.hero2 .chand .sway::before{-webkit-mask-image:linear-gradient(transparent 0 70px,#000 120px);mask-image:linear-gradient(transparent 0 70px,#000 120px)}}
+/* v3.1: desktop chandelier back up, phone smaller and lower, softer chain */
+@media (orientation:landscape){.hero2{--ct:clamp(6px,1.5vh,18px)}}
+@media (max-width:760px) and (orientation:portrait){.hero2 .chand{width:clamp(110px,31vw,140px)}.hero2{--ct:clamp(84px,12.5vh,120px)}}
+.hero2 .chand .sway::before{-webkit-mask-image:none;mask-image:none;width:6px;margin-left:-3px;opacity:.5;
+  background:radial-gradient(ellipse 2px 3.6px at 50% 50%,transparent 1.1px,#f1dfa8 1.5px,#b8914a 2px,transparent 2.6px) 50% 100%/6px 7px repeat-y;filter:blur(.6px)}
