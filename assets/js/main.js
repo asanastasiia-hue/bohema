@@ -61,13 +61,36 @@
     '<svg class="jar" width="70" height="44" viewBox="0 0 70 44" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".3" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient></defs><ellipse cx="35" cy="34" rx="33" ry="9" fill="#6E4F1C"/><rect x="2" y="20" width="66" height="14" fill="url(#cg)"/><ellipse cx="35" cy="20" rx="33" ry="9" fill="#F1DFA8"/><ellipse cx="35" cy="20" rx="26" ry="6.5" fill="#E9C9B8"/><ellipse cx="29" cy="18.5" rx="9" ry="2.2" fill="#fff" opacity=".5"/></svg>'
   ];
   var tints = ['#6B1424', '#4A0E17', '#5A3A22', '#8E1B2F', '#3A2A1A'];
-  var team = $('#team'), html = '';
-  CONFIG.masters.forEach(function (m, i) {
-    if (i > 0) html += JARS[(i - 1) % JARS.length];
-    var ph = m.photo ? '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="slot" style="background:linear-gradient(160deg,' + tints[i % 5] + ',#2B070C)">Фото мастера</div>';
-    html += '<button class="master" data-i="' + i + '" aria-label="Открыть портфолио: ' + esc(m.name) + '"><div class="ph">' + ph + '</div><div class="plate"><div class="name">' + esc(m.name) + '</div><div class="spec">' + esc(m.spec) + '</div><span class="open">Портфолио</span></div></button>';
-  });
-  team.innerHTML = html;
+  var team = $('#team'), gid = 0;
+  var GOLDG = function (id) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".32" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient>'; };
+  function glassG(id, c1, c2) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + c2 + '" stop-opacity=".75"/><stop offset=".22" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".45" stop-color="' + c1 + '" stop-opacity=".6"/><stop offset="1" stop-color="' + c2 + '" stop-opacity=".85"/></linearGradient>'; }
+  // a small library of bottles; w = width in cqw
+  function bottle(kind, c1, c2, w) {
+    var g = 'g' + (++gid), k = 'k' + gid, svg;
+    if (kind === 'square') svg = '<svg viewBox="0 0 60 92"><defs>' + glassG(g, c1, c2) + GOLDG(k) + '</defs><rect x="18" y="2" width="24" height="22" rx="2" fill="url(#' + k + ')"/><rect x="25" y="23" width="10" height="7" fill="url(#' + k + ')"/><rect x="3" y="30" width="54" height="60" rx="5" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".5"/><rect x="14" y="52" width="32" height="18" fill="#F3EADB" opacity=".9"/><rect x="7" y="34" width="4" height="52" rx="2" fill="#fff" opacity=".55"/></svg>';
+    else if (kind === 'round') svg = '<svg viewBox="0 0 60 86"><defs>' + glassG(g, c1, c2) + GOLDG(k) + '</defs><rect x="22" y="2" width="16" height="18" rx="3" fill="url(#' + k + ')"/><rect x="26" y="19" width="8" height="8" fill="url(#' + k + ')"/><ellipse cx="30" cy="56" rx="27" ry="29" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".5"/><ellipse cx="20" cy="46" rx="5" ry="12" fill="#fff" opacity=".45"/></svg>';
+    else if (kind === 'tall') svg = '<svg viewBox="0 0 34 110"><defs>' + glassG(g, c1, c2) + '</defs><rect x="9" y="2" width="16" height="26" rx="3" fill="#111"/><rect x="2" y="28" width="30" height="80" rx="4" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".45"/><rect x="7" y="62" width="20" height="20" fill="#fff" opacity=".85"/><rect x="5" y="32" width="3" height="72" rx="1.5" fill="#fff" opacity=".5"/></svg>';
+    else if (kind === 'jar') svg = '<svg viewBox="0 0 64 50"><defs>' + GOLDG(k) + '<linearGradient id="' + g + '" x1="0" x2="1"><stop offset="0" stop-color="' + c2 + '"/><stop offset=".35" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><rect x="4" y="18" width="56" height="30" rx="8" fill="url(#' + g + ')"/><rect x="2" y="4" width="60" height="16" rx="6" fill="url(#' + k + ')"/></svg>';
+    else if (kind === 'lip') svg = '<svg viewBox="0 0 22 80"><defs>' + GOLDG(k) + '</defs><path d="M5 26 L5 8 Q11 0 17 4 L17 26Z" fill="' + c1 + '"/><rect x="3" y="24" width="16" height="16" fill="url(#' + k + ')"/><rect x="1" y="40" width="20" height="38" rx="2" fill="' + c2 + '"/><rect x="1" y="40" width="20" height="4" fill="url(#' + k + ')"/></svg>';
+    else svg = '<svg viewBox="0 0 30 84"><defs>' + glassG(g, c1, c2) + '</defs><rect x="10" y="2" width="10" height="22" rx="5" fill="#2a2a2a"/><rect x="8" y="20" width="14" height="10" fill="#C9A45C"/><rect x="2" y="30" width="26" height="52" rx="7" fill="url(#' + g + ')"/></svg>';
+    return svg.replace('<svg ', '<svg class="btl" style="width:' + w + 'cqw" aria-hidden="true" ');
+  }
+  function masterBtn(i) {
+    var m = CONFIG.masters[i]; if (!m) return '';
+    var ph = m.photo ? '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="slot">Фото мастера</div>';
+    return '<button class="cmaster" data-i="' + i + '" aria-label="Открыть портфолио: ' + esc(m.name) + '"><div class="ph">' + ph + '<div class="plate"><div class="name">' + esc(m.name) + '</div><div class="spec">' + esc(m.spec) + '</div></div></div></button>';
+  }
+  var B = bottle, rows = [
+    { top: 25, items: [B('tall', '#f2c9c0', '#b86a62', 3.6), B('round', '#f3d6e0', '#c27a92', 7), B('square', '#f6e3c6', '#b8914a', 6.4), B('jar', '#e9b9a8', '#8e1b2f', 6), B('tall', '#d9d0f0', '#7a6aa0', 3.4)] },
+    { top: 50, items: [B('square', '#ffd9d9', '#a32a40', 6), masterBtn(0), B('lip', '#a80d1c', '#1a1a1a', 2.6), B('round', '#fff0d0', '#c9a45c', 6.6), masterBtn(1), B('drop', '#e8a070', '#6a2a10', 3.4)] },
+    { top: 75, items: [masterBtn(2), B('tall', '#ffe0e6', '#b8334b', 3.4), masterBtn(3), B('square', '#ece6ff', '#8a7ab0', 5.6), masterBtn(4)] },
+    { top: 92, items: [B('jar', '#f3eadb', '#c9a45c', 6), B('lip', '#c4141c', '#c9a45c', 2.4), B('round', '#ffd2dc', '#b8334b', 5.6), B('lip', '#8a3a40', '#0b0b0c', 2.4), B('square', '#fff3d2', '#c9a45c', 5.2)] }
+  ];
+  team.innerHTML = rows.map(function (r) { return '<div class="cab-row" style="top:auto;bottom:' + (100 - r.top) + '%">' + r.items.join('') + '</div>'; }).join('');
+  // beads around the oval
+  var beads = $('#beads'), NB = 54, bh = '';
+  for (var bi = 0; bi < NB; bi++) { var an = bi / NB * Math.PI * 2; bh += '<b style="left:' + (50 + Math.cos(an) * 48.2).toFixed(2) + '%;top:' + (50 + Math.sin(an) * 48.6).toFixed(2) + '%"></b>'; }
+  beads.innerHTML = bh;
 
   /* modal */
   var modal = $('#modal'), active = 0, lastFocus = null;
@@ -84,7 +107,7 @@
     lastFocus = document.activeElement; modal.classList.add('open'); document.body.style.overflow = 'hidden'; $('#mClose').focus();
   }
   function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
-  team.addEventListener('click', function (e) { var b = e.target.closest('.master'); if (b) openModal(+b.dataset.i); });
+  team.addEventListener('click', function (e) { var b = e.target.closest('.cmaster'); if (b) openModal(+b.dataset.i); });
   $('#mClose').addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
@@ -216,7 +239,7 @@
     var cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
     addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; cur.classList.add('on'); }, { passive: true });
     (function loop() { cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; requestAnimationFrame(loop); })();
-    document.addEventListener('pointerover', function (e) { cur.classList.toggle('big', !!e.target.closest('a,button,.master,input,select,label')); });
+    document.addEventListener('pointerover', function (e) { cur.classList.toggle('big', !!e.target.closest('a,button,.cmaster,input,select,label')); });
   } else if (cur) cur.style.display = 'none';
 
   // 3D lipstick stage
@@ -304,8 +327,8 @@
     $$('.clip').forEach(function (el) { gsap.to(el, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 85%' } }); });
     $$('.thumbs > *, .review').forEach(function (el) { el.classList.remove('reveal'); });
     gsap.from('.thumbs > *', { y: 60, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.thumbs', start: 'top 88%' } });
-    gsap.from('#team > *', { y: 120, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: '#team', start: 'top 85%' } });
-    gsap.from('.shelf-board', { scaleX: 0.3, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#team', start: 'top 85%' } });
+    gsap.fromTo('#door', { rotateY: 0 }, { rotateY: -118, ease: 'power2.inOut', scrollTrigger: { trigger: '#cabinet', start: 'top 75%', end: 'center 45%', scrub: 0.8 } });
+    gsap.from('#team .cab-row > *', { y: 30, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: '#cabinet', start: 'top 55%' } });
     gsap.fromTo('.interlude', { backgroundPosition: '50% 0%' }, { backgroundPosition: '50% 100%', ease: 'none', scrollTrigger: { trigger: '.interlude', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('.env .cert', { yPercent: 22 }, { yPercent: -64, ease: 'power2.out', scrollTrigger: { trigger: '#certStage', start: 'top 85%', end: 'center 40%', scrub: 0.8 } });
     gsap.from('.review', { y: 80, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.reviews', start: 'top 88%' } });
@@ -314,6 +337,7 @@
     addEventListener('scroll', function () { var st = $('#uslugi'), r = st.getBoundingClientRect(); stageUpd(Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))); }, { passive: true });
     $$('.clip').forEach(function (el) { el.style.clipPath = 'none'; });
     var ec = $('.env .cert'); if (ec) ec.style.transform = 'translateY(-64%)';
+    var dr = $('#door'); if (dr) dr.style.transform = 'rotateY(-118deg)';
   }
 
   // certificate tilt (desktop)
