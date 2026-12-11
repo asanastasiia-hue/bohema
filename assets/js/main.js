@@ -50,41 +50,20 @@
   $$('[data-price]').forEach(function (el) { var pr = CONFIG.services[+el.dataset.price].price; if (pr) el.textContent = 'от ' + pr + ' ₽'; });
 
   /* team shelf */
-  var JARS = [
-    // cream jar with gold lid
-    '<svg class="jar" width="64" height="58" viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="jg1" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".3" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient><linearGradient id="jb1" x1="0" x2="1"><stop offset="0" stop-color="#3E0610"/><stop offset=".35" stop-color="#B8334B"/><stop offset=".6" stop-color="#8E1B2F"/><stop offset="1" stop-color="#3E0610"/></linearGradient></defs><rect x="4" y="24" width="56" height="32" rx="8" fill="url(#jb1)"/><ellipse cx="32" cy="56" rx="28" ry="2" fill="#2B070C" opacity=".4"/><rect x="2" y="8" width="60" height="18" rx="6" fill="url(#jg1)"/><ellipse cx="32" cy="9" rx="29" ry="5" fill="#F8E6B0" opacity=".7"/><rect x="12" y="34" width="40" height="12" rx="2" fill="none" stroke="#E6CD8E" stroke-width=".8" opacity=".7"/></svg>',
-    // perfume bottle
-    '<svg class="jar" width="56" height="96" viewBox="0 0 56 96" aria-hidden="true"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#E9B9A8" stop-opacity=".55"/><stop offset=".25" stop-color="#FFF6EE" stop-opacity=".9"/><stop offset=".5" stop-color="#E7A99A" stop-opacity=".6"/><stop offset="1" stop-color="#8E4A48" stop-opacity=".7"/></linearGradient><linearGradient id="pc" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".35" stop-color="#FFF1C4"/><stop offset=".6" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient></defs><rect x="20" y="2" width="16" height="22" rx="3" fill="url(#pc)"/><rect x="24" y="22" width="8" height="8" fill="url(#pc)"/><rect x="4" y="30" width="48" height="64" rx="10" fill="url(#pg)" stroke="#FFF1C4" stroke-opacity=".6"/><rect x="10" y="50" width="36" height="38" rx="6" fill="#C25E62" opacity=".55"/><rect x="9" y="36" width="5" height="50" rx="2.5" fill="#fff" opacity=".55"/></svg>',
-    // dropper serum
-    '<svg class="jar" width="36" height="92" viewBox="0 0 36 92" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#5A1A10"/><stop offset=".3" stop-color="#C46A3A"/><stop offset=".55" stop-color="#8A3A1E"/><stop offset="1" stop-color="#3A0F08"/></linearGradient><linearGradient id="sc" x1="0" x2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".35" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient></defs><rect x="11" y="2" width="14" height="20" rx="7" fill="url(#sc)"/><rect x="9" y="20" width="18" height="12" rx="2" fill="#C9A45C"/><rect x="3" y="32" width="30" height="58" rx="8" fill="url(#sg)"/><rect x="7" y="54" width="22" height="22" fill="#F3EADB" opacity=".85"/><rect x="7" y="36" width="3" height="48" rx="1.5" fill="#fff" opacity=".4"/></svg>',
-    // compact powder
-    '<svg class="jar" width="70" height="44" viewBox="0 0 70 44" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".3" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient></defs><ellipse cx="35" cy="34" rx="33" ry="9" fill="#6E4F1C"/><rect x="2" y="20" width="66" height="14" fill="url(#cg)"/><ellipse cx="35" cy="20" rx="33" ry="9" fill="#F1DFA8"/><ellipse cx="35" cy="20" rx="26" ry="6.5" fill="#E9C9B8"/><ellipse cx="29" cy="18.5" rx="9" ry="2.2" fill="#fff" opacity=".5"/></svg>'
-  ];
   var tints = ['#6B1424', '#4A0E17', '#5A3A22', '#8E1B2F', '#3A2A1A'];
-  var team = $('#team'), gid = 0;
-  var GOLDG = function (id) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#7A5A22"/><stop offset=".32" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#6E4F1C"/></linearGradient>'; };
-  function glassG(id, c1, c2) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + c2 + '" stop-opacity=".75"/><stop offset=".22" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".45" stop-color="' + c1 + '" stop-opacity=".6"/><stop offset="1" stop-color="' + c2 + '" stop-opacity=".85"/></linearGradient>'; }
-  // a small library of bottles; w = width in cqw
-  function bottle(kind, c1, c2, w) {
-    var g = 'g' + (++gid), k = 'k' + gid, svg;
-    if (kind === 'square') svg = '<svg viewBox="0 0 60 92"><defs>' + glassG(g, c1, c2) + GOLDG(k) + '</defs><rect x="18" y="2" width="24" height="22" rx="2" fill="url(#' + k + ')"/><rect x="25" y="23" width="10" height="7" fill="url(#' + k + ')"/><rect x="3" y="30" width="54" height="60" rx="5" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".5"/><rect x="14" y="52" width="32" height="18" fill="#F3EADB" opacity=".9"/><rect x="7" y="34" width="4" height="52" rx="2" fill="#fff" opacity=".55"/></svg>';
-    else if (kind === 'round') svg = '<svg viewBox="0 0 60 86"><defs>' + glassG(g, c1, c2) + GOLDG(k) + '</defs><rect x="22" y="2" width="16" height="18" rx="3" fill="url(#' + k + ')"/><rect x="26" y="19" width="8" height="8" fill="url(#' + k + ')"/><ellipse cx="30" cy="56" rx="27" ry="29" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".5"/><ellipse cx="20" cy="46" rx="5" ry="12" fill="#fff" opacity=".45"/></svg>';
-    else if (kind === 'tall') svg = '<svg viewBox="0 0 34 110"><defs>' + glassG(g, c1, c2) + '</defs><rect x="9" y="2" width="16" height="26" rx="3" fill="#111"/><rect x="2" y="28" width="30" height="80" rx="4" fill="url(#' + g + ')" stroke="#fff" stroke-opacity=".45"/><rect x="7" y="62" width="20" height="20" fill="#fff" opacity=".85"/><rect x="5" y="32" width="3" height="72" rx="1.5" fill="#fff" opacity=".5"/></svg>';
-    else if (kind === 'jar') svg = '<svg viewBox="0 0 64 50"><defs>' + GOLDG(k) + '<linearGradient id="' + g + '" x1="0" x2="1"><stop offset="0" stop-color="' + c2 + '"/><stop offset=".35" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><rect x="4" y="18" width="56" height="30" rx="8" fill="url(#' + g + ')"/><rect x="2" y="4" width="60" height="16" rx="6" fill="url(#' + k + ')"/></svg>';
-    else if (kind === 'lip') svg = '<svg viewBox="0 0 22 80"><defs>' + GOLDG(k) + '</defs><path d="M5 26 L5 8 Q11 0 17 4 L17 26Z" fill="' + c1 + '"/><rect x="3" y="24" width="16" height="16" fill="url(#' + k + ')"/><rect x="1" y="40" width="20" height="38" rx="2" fill="' + c2 + '"/><rect x="1" y="40" width="20" height="4" fill="url(#' + k + ')"/></svg>';
-    else svg = '<svg viewBox="0 0 30 84"><defs>' + glassG(g, c1, c2) + '</defs><rect x="10" y="2" width="10" height="22" rx="5" fill="#2a2a2a"/><rect x="8" y="20" width="14" height="10" fill="#C9A45C"/><rect x="2" y="30" width="26" height="52" rx="7" fill="url(#' + g + ')"/></svg>';
-    return svg.replace('<svg ', '<svg class="btl" style="width:' + w + 'cqw" aria-hidden="true" ');
-  }
+  var team = $('#team');
   function masterBtn(i) {
     var m = CONFIG.masters[i]; if (!m) return '';
     var ph = m.photo ? '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="slot">Фото мастера</div>';
     return '<button class="cmaster" data-i="' + i + '" aria-label="Открыть портфолио: ' + esc(m.name) + '"><div class="ph">' + ph + '<div class="plate"><div class="name">' + esc(m.name) + '</div><div class="spec">' + esc(m.spec) + '</div></div></div></button>';
   }
-  var B = bottle, rows = [
-    { top: 25, items: [B('tall', '#f2c9c0', '#b86a62', 3.6), B('round', '#f3d6e0', '#c27a92', 7), B('square', '#f6e3c6', '#b8914a', 6.4), B('jar', '#e9b9a8', '#8e1b2f', 6), B('tall', '#d9d0f0', '#7a6aa0', 3.4)] },
-    { top: 50, items: [B('square', '#ffd9d9', '#a32a40', 6), masterBtn(0), B('lip', '#a80d1c', '#1a1a1a', 2.6), B('round', '#fff0d0', '#c9a45c', 6.6), masterBtn(1), B('drop', '#e8a070', '#6a2a10', 3.4)] },
-    { top: 75, items: [masterBtn(2), B('tall', '#ffe0e6', '#b8334b', 3.4), masterBtn(3), B('square', '#ece6ff', '#8a7ab0', 5.6), masterBtn(4)] },
-    { top: 92, items: [B('jar', '#f3eadb', '#c9a45c', 6), B('lip', '#c4141c', '#c9a45c', 2.4), B('round', '#ffd2dc', '#b8334b', 5.6), B('lip', '#8a3a40', '#0b0b0c', 2.4), B('square', '#fff3d2', '#c9a45c', 5.2)] }
+  // realistic product renders (assets/img/shelf), w = width in cqw
+  function P(name, w, label) { return '<img class="btl" src="' + ((window.BOHEMA_SHELF && window.BOHEMA_SHELF[name]) || (base + 'img/shelf/' + name + '.png')) + '" alt="" title="' + (label || '') + '" loading="lazy" decoding="async" style="width:' + (w * 1.3).toFixed(2) + 'cqw">'; }
+  var rows = [
+    { top: 25, items: [P('perfume-tall', 3.4), P('chanel-foundation', 5.4, 'Chanel'), P('perfume-round', 6.8), P('dior-foundation', 4.8, 'Dior'), P('vt-essence', 3.5, 'VT Cosmetics')] },
+    { top: 50, items: [P('ct-palette', 8.6, 'Charlotte Tilbury'), masterBtn(0), P('dior-lipstick', 2.8, 'Dior'), P('ysl-lipstick', 3.1, 'Yves Saint Laurent'), masterBtn(1), P('setting-spray', 3.7)] },
+    { top: 75, items: [masterBtn(2), P('chanel-blush', 7, 'Chanel'), masterBtn(3), P('serum', 4), masterBtn(4)] },
+    { top: 92, items: [P('cream-jar', 7.6), P('black-lip', 2.6), P('perfume-amber', 6.4), P('ysl-lipstick', 2.8, 'Yves Saint Laurent')] }
   ];
   team.innerHTML = rows.map(function (r) { return '<div class="cab-row" style="top:auto;bottom:' + (100 - r.top) + '%">' + r.items.join('') + '</div>'; }).join('');
   // beads around the oval
@@ -221,7 +200,7 @@
 
   /* ================= cinematic layer ================= */
   var hasG = !!window.gsap, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var furHero = window.BOHEMA_FUR_HERO || (base + 'img/fur-hero.jpg');
+  var furHero = window.BOHEMA_FUR_HERO || (base + 'img/fur-hero2.jpg');
 
   // scroll meter + header
   var fab = $('.fab'), meter = $('#meterFill'), pct = $('#pct'), header = $('.header');

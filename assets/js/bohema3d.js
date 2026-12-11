@@ -335,13 +335,13 @@
     var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(sR, sR, 0.7, 96), gold); sleeve.position.y = 0.35 - 0.7; inner.add(sleeve);
     var bR = sR - 0.05, bH = 1.05;
     var bullet = new THREE.Mesh(bulletGeo(bR, bH, bR * 1.5), new THREE.MeshPhysicalMaterial({ color: 0x5e0310, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.22, envMapIntensity: 0.6 }));
-    bullet.position.y = bH / 2 - 0.75; bullet.rotation.y = -Math.PI / 2; inner.add(bullet);
+    bullet.position.y = -bH / 2 - 0.03; bullet.rotation.y = -Math.PI / 2; inner.add(bullet);
     // cap
-    var cap = new THREE.Group(); L.add(cap);
-    var capBody = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.02, R * 1.02, 1.55, 96), gold); cap.add(capBody);
-    var capTop = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.9, R * 1.02, 0.08, 96), gold); capTop.position.y = 0.815; cap.add(capTop);
-    var capRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, 0.025, 16, 96), gold); capRing.rotation.x = Math.PI / 2; capRing.position.y = -0.4; cap.add(capRing);
-    if (opts.fur) loadImg(opts.fur, function (img) { if (!img) return; leoMat.map = furTexture(img, [2, 1]); leoMat.map.wrapS = leoMat.map.wrapT = THREE.RepeatWrapping; leoMat.color.set(0xffffff); leoMat.needsUpdate = true; });
+    var cap = new THREE.Group(); L.add(cap); var capMat = gold.clone(); capMat.transparent = true;
+    var capBody = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.02, R * 1.02, 1.55, 96), capMat); cap.add(capBody);
+    var capTop = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.9, R * 1.02, 0.08, 96), capMat); capTop.position.y = 0.815; cap.add(capTop);
+    var capRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, 0.025, 16, 96), capMat); capRing.rotation.x = Math.PI / 2; capRing.position.y = -0.4; cap.add(capRing);
+    if (opts.fur) loadImg(opts.fur, function (img) { if (!img) return; leoMat.map = furTexture(img, [3, 2.4]); leoMat.map.wrapS = leoMat.map.wrapT = THREE.RepeatWrapping; leoMat.color.set(0xffffff); leoMat.needsUpdate = true; });
 
     // gold dust
     var N = 420, pos = new Float32Array(N * 3), spd = new Float32Array(N);
@@ -354,22 +354,28 @@
     var ease = function (x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
     S.onTick(function (t) {
       cur += (progress - cur) * (opts.instant ? 1 : 0.08); cmx += (mx - cmx) * 0.05; cmy += (my - cmy) * 0.05;
-      var narrow = (canvas.clientWidth / Math.max(1, canvas.clientHeight)) < 0.8;
-      var a = ease(cur / 0.3), b = ease((cur - 0.28) / 0.32), c = ease((cur - 0.6) / 0.4);
+      var cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight), asp = cw / ch, narrow = asp < 0.8;
+      var a1 = ease(cur / 0.16), a2 = ease((cur - 0.13) / 0.17), b = ease((cur - 0.3) / 0.3), c = ease((cur - 0.62) / 0.38), sh = ease((cur - 0.18) / 0.14);
+      // framing: keep the whole lipstick in view with a margin on any screen
+      var tanH = Math.tan(cam.fov * Math.PI / 360);
+      var hh = narrow ? Math.max(2.6, 1.35 / asp) : Math.max(2.2, 1.5 / asp);
+      // no zoom-in at the end: keep the whole lipstick in frame
+      var dist = hh / tanH, hw = hh * asp;
       // lipstick body
       L.rotation.y = t * 0.25 + cur * Math.PI * 1.2 + cmx * 0.3;
-      L.rotation.z = 0.18 - 0.18 * b + Math.sin(t * 0.6) * 0.02;
-      L.rotation.x = cmy * 0.12;
-      L.position.y = -1.6 + Math.sin(t * 0.9) * 0.05;
-      L.position.x = narrow ? 0 : (0.0 + c * 1.1);
-      // cap lifts and floats away
-      cap.position.set(a * (narrow ? 0.9 : 1.4) + c * 2.5, 1.66 + 0.79 + a * 1.25 + c * 3.5, 0);
-      cap.rotation.set(0, 0, a * -0.55);
-      // bullet twists up
-      inner.position.y = 2.16 + b * 0.38; inner.rotation.y = b * Math.PI * 1.5; bullet.position.y = bH / 2 - 0.75 + b * 0.72;
+      L.rotation.z = 0.1 - 0.1 * b + Math.sin(t * 0.6) * 0.015;
+      L.rotation.x = cmy * 0.08;
+      L.position.y = -1.6 + Math.sin(t * 0.9) * 0.04;
+      L.position.x = narrow ? 0 : hw * 0.3 * sh;
+      // cap: straight up along the axis first, then away and fade
+      cap.position.set(a2 * 1.6, 1.66 + 0.775 + a1 * 1.9 + a2 * 2.2, 0);
+      cap.rotation.set(0, 0, -0.45 * a2);
+      capMat.opacity = 1 - a2; cap.visible = a2 < 0.995;
+      // bullet twists up only after the cap is gone
+      inner.position.y = 2.16 + b * 0.42; inner.rotation.y = b * Math.PI * 1.5; bullet.position.y = -bH / 2 - 0.03 + b * 0.68;
       // camera
-      var z = (narrow ? 15 : 8.6) - c * (narrow ? 2.6 : 2.6);
-      cam.position.set(cmx * 0.4, 0.6 + c * 1.0 + cmy * 0.2, z); cam.lookAt(L.position.x * 0.6, (narrow ? -1.6 : 0.15) + c * (narrow ? 1.3 : 0.9), 0);
+      var cy = 0.05 + b * 0.3, look = narrow ? cy - hh * (0.19 + 0.09 * b) : cy - 0.3 * b;
+      cam.position.set(cmx * 0.35 + L.position.x * 0.15, look + 0.5 + cmy * 0.15, dist); cam.lookAt(L.position.x * 0.15, look, 0);
       // dust drift
       var P = pg.attributes.position;
       for (var i = 0; i < N; i++) { var y = P.getY(i) + spd[i] * 0.012; if (y > 5.5) y = -1.5; P.setY(i, y); }
@@ -379,5 +385,5 @@
     return { setProgress: function (p) { progress = p; }, dispose: S.dispose };
   }
 
-  window.Bohema3D = { board: board, dice: dice, hero: hero, _face: faceTex };
+  window.Bohema3D = { board: board, dice: dice, hero: hero, _face: faceTex, _lib: { roomEnv: roomEnv, roundedBox: roundedBox, bulletGeo: bulletGeo, lipstick: lipstick, GOLD: GOLD } };
 })();
